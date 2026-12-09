@@ -1,4 +1,5 @@
 import type { TuicConfig } from '../types';
+import { formatServer } from '../../../shared';
 import { Faker } from '../../../shared/faker';
 import { PsUtil } from '../../../shared/ps';
 
@@ -72,7 +73,7 @@ export class TuicParser extends Faker {
 
     public restoreClash(proxy: Record<string, any>, ps: string): Record<string, any> {
         proxy.name = ps;
-        proxy.server = this.originConfig.hostname ?? '';
+        proxy.server = formatServer(this.originConfig.hostname ?? '');
         proxy.port = Number(this.originConfig.port ?? 0);
         proxy.uuid = this.originConfig.username ?? '';
         proxy.password = this.originConfig.password ?? '';
@@ -87,7 +88,7 @@ export class TuicParser extends Faker {
 
     public restoreSingbox(outbound: Record<string, any>, ps: string): Record<string, any> {
         outbound.tag = ps;
-        outbound.server = this.originConfig.hostname ?? '';
+        outbound.server = formatServer(this.originConfig.hostname ?? '');
         outbound.server_port = Number(this.originConfig.port ?? 0);
         outbound.uuid = this.originConfig.username ?? '';
         outbound.password = this.originConfig.password ?? '';

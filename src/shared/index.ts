@@ -32,3 +32,11 @@ export function isJson(text: string): boolean {
 export function hasKey(obj: Record<string, any>, key: string): boolean {
     return Object.hasOwn(obj, key);
 }
+
+export function formatServer(server: string): string {
+    if (server.startsWith('[') && server.endsWith(']')) {
+        return server.slice(1, -1).trim();
+    }
+    return server.trim();
+}
+

@@ -1,4 +1,5 @@
 import type { AnytlsConfig } from '../types';
+import { formatServer } from '../../../shared';
 import { Faker } from '../../../shared/faker';
 import { PsUtil } from '../../../shared/ps';
 
@@ -44,7 +45,7 @@ export class AnytlsParser extends Faker {
 
     public restoreClash(proxy: Record<string, any>, ps: string): Record<string, any> {
         proxy.name = ps;
-        proxy.server = this.originConfig.hostname ?? '';
+        proxy.server = formatServer(this.originConfig.hostname ?? '');
         proxy.port = Number(this.originConfig.port ?? 0);
         proxy.password = this.originConfig.username ?? '';
         if (this.originConfig.searchParams?.has('sni')) {
@@ -58,7 +59,7 @@ export class AnytlsParser extends Faker {
 
     public restoreSingbox(outbound: Record<string, any>, ps: string): Record<string, any> {
         outbound.tag = ps;
-        outbound.server = this.originConfig.hostname ?? '';
+        outbound.server = formatServer(this.originConfig.hostname ?? '');
         outbound.server_port = Number(this.originConfig.port ?? 0);
         outbound.password = this.originConfig.username ?? '';
         if (outbound.tls?.server_name && this.originConfig.searchParams?.has('sni')) {

@@ -1,6 +1,6 @@
 import type { VmessConfig } from '../types';
 import { base64Decode, base64Encode } from 'cloudflare-tools';
-import { hasKey } from '../../../shared';
+import { formatServer, hasKey } from '../../../shared';
 import { Faker } from '../../../shared/faker';
 import { PsUtil } from '../../../shared/ps';
 
@@ -73,7 +73,7 @@ export class VmessParser extends Faker {
         return hasKey(headers, 'Host')
             ? {
                   ...headers,
-                  Host: headers.Host || this.originConfig.add || ''
+                  Host: headers.Host || formatServer(this.originConfig.add ?? '') || ''
               }
             : headers;
     }
@@ -91,19 +91,19 @@ export class VmessParser extends Faker {
     public restoreClash(proxy: Record<string, string | number>, ps: string): Record<string, string | number> {
         this.#restoreWs(proxy);
         proxy.name = ps;
-        proxy.server = this.originConfig.add ?? '';
+        proxy.server = formatServer(this.originConfig.add ?? '');
         proxy.port = Number(this.originConfig?.port ?? 0);
         proxy.uuid = this.originConfig?.id ?? '';
-        hasKey(proxy, 'servername') && (proxy.servername = this.originConfig.add ?? '');
+        hasKey(proxy, 'servername') && (proxy.servername = formatServer(this.originConfig.add ?? ''));
         return proxy;
     }
 
     public restoreSingbox(outbound: Record<string, any>, ps: string): Record<string, string | number> {
-        outbound.server = this.originConfig.add ?? '';
+        outbound.server = formatServer(this.originConfig.add ?? '');
         outbound.server_port = Number(this.originConfig.port ?? 0);
         outbound.tag = ps;
         if (outbound.tls?.server_name) {
-            outbound.tls.server_name = this.originConfig.add ?? '';
+            outbound.tls.server_name = formatServer(this.originConfig.add ?? '');
         }
         outbound.uuid = this.originConfig?.id ?? '';
         return outbound;

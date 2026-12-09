@@ -1,5 +1,6 @@
 import type { SsrConfig } from '../types';
 import { base64Decode, base64Encode, tryBase64Decode } from 'cloudflare-tools';
+import { formatServer } from '../../../shared';
 import { Faker } from '../../../shared/faker';
 import { PsUtil } from '../../../shared/ps';
 
@@ -85,13 +86,13 @@ export class SsrParser extends Faker {
 
     public restoreClash(proxy: Record<string, string | number>, ps: string): Record<string, string | number> {
         proxy.name = ps;
-        proxy.server = this.originConfig.server ?? '';
+        proxy.server = formatServer(this.originConfig.server ?? '');
         proxy.port = Number(this.originConfig?.port ?? 0);
         return proxy;
     }
 
     public restoreSingbox(outbound: Record<string, any>, ps: string): Record<string, string | number> {
-        outbound.server = this.originConfig.server ?? '';
+        outbound.server = formatServer(this.originConfig.server ?? '');
         outbound.server_port = Number(this.originConfig.port ?? 0);
         outbound.tag = ps;
         if (outbound.tls?.server_name) {

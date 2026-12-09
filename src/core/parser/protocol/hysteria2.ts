@@ -1,5 +1,5 @@
 import type { Hysteria2Config } from '../types';
-import { hasKey } from '../../../shared';
+import { formatServer, hasKey } from '../../../shared';
 import { Faker } from '../../../shared/faker';
 import { PsUtil } from '../../../shared/ps';
 
@@ -72,7 +72,7 @@ export class Hysteria2Parser extends Faker {
 
     public restoreClash(proxy: Record<string, string | number | boolean>, ps: string): Record<string, string | number | boolean> {
         proxy.name = ps;
-        proxy.server = this.originConfig.hostname ?? '';
+        proxy.server = formatServer(this.originConfig.hostname ?? '');
         proxy.port = Number(this.originConfig.port ?? 0);
         if (proxy.type === 'hysteria2' && hasKey(proxy, 'password')) {
             proxy.password = this.originConfig?.searchParams?.get('password') ?? this.originConfig.username ?? '';
@@ -111,7 +111,7 @@ export class Hysteria2Parser extends Faker {
 
     public restoreSingbox(outbound: Record<string, any>, ps: string): Record<string, any> {
         outbound.password = this.originConfig?.searchParams?.get('password') ?? '';
-        outbound.server = this.originConfig.hostname ?? '';
+        outbound.server = formatServer(this.originConfig.hostname ?? '');
         outbound.server_port = Number(this.originConfig.port ?? 0);
         outbound.tag = ps;
         if (outbound.down) {

@@ -1,5 +1,5 @@
 import type { VlessConfig } from '../types';
-import { hasKey } from '../../../shared';
+import { formatServer, hasKey } from '../../../shared';
 import { Faker } from '../../../shared/faker';
 import { PsUtil } from '../../../shared/ps';
 
@@ -91,7 +91,7 @@ export class VlessParser extends Faker {
     public restoreClash(proxy: Record<string, any>, ps: string): Record<string, any> {
         this.#restoreWs(proxy);
         proxy.name = ps;
-        proxy.server = this.originConfig.hostname ?? '';
+        proxy.server = formatServer(this.originConfig.hostname ?? '');
         proxy.port = Number(this.originConfig?.port ?? 0);
         proxy.uuid = this.originConfig.username ?? '';
         proxy.alpn = proxy.alpn ? proxy.alpn?.map((i: string) => decodeURIComponent(decodeURIComponent(i))) : proxy.alpn;
@@ -100,11 +100,11 @@ export class VlessParser extends Faker {
 
     public restoreSingbox(outbound: Record<string, any>, ps: string): Record<string, any> {
         outbound.tag = ps;
-        outbound.server = this.originConfig.hostname ?? '';
+        outbound.server = formatServer(this.originConfig.hostname ?? '');
         outbound.server_port = Number(this.originConfig.port ?? 0);
         outbound.uuid = this.originConfig.username ?? '';
         if (outbound.tls?.server_name) {
-            outbound.tls.server_name = this.originConfig.hostname ?? '';
+            outbound.tls.server_name = formatServer(this.originConfig.hostname ?? '');
         }
         if (outbound.tls?.alpn) {
             outbound.tls.alpn = outbound.tls.alpn.map((i: string) => decodeURIComponent(decodeURIComponent(i)));

@@ -1,4 +1,5 @@
 import type { TrojanConfig } from '../types';
+import { formatServer } from '../../../shared';
 import { Faker } from '../../../shared/faker';
 import { PsUtil } from '../../../shared/ps';
 
@@ -70,7 +71,7 @@ export class TrojanParser extends Faker {
 
     public restoreClash(proxy: Record<string, any>, ps: string): Record<string, any> {
         proxy.name = ps;
-        proxy.server = this.originConfig.hostname ?? '';
+        proxy.server = formatServer(this.originConfig.hostname ?? '');
         proxy.port = Number(this.originConfig.port ?? 0);
         proxy.password = this.originConfig?.username ?? '';
         proxy.alpn = proxy.alpn ? proxy.alpn.map((i: string) => decodeURIComponent(i)) : proxy.alpn;
@@ -79,12 +80,12 @@ export class TrojanParser extends Faker {
 
     public restoreSingbox(outbound: Record<string, any>, ps: string): Record<string, any> {
         outbound.password = this.originConfig?.username ?? '';
-        outbound.server = this.originConfig.hostname ?? '';
+        outbound.server = formatServer(this.originConfig.hostname ?? '');
         outbound.server_port = Number(this.originConfig.port ?? 0);
         outbound.tag = ps;
 
         if (outbound.tls?.server_name) {
-            outbound.tls.server_name = this.originConfig.hostname ?? '';
+            outbound.tls.server_name = formatServer(this.originConfig.hostname ?? '');
         }
         if (outbound.tls?.alpn) {
             outbound.tls.alpn = outbound.tls.alpn.map((i: string) => decodeURIComponent(i));
