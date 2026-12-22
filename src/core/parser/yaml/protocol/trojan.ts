@@ -1,3 +1,4 @@
+import { encodeHost } from '../../../../shared';
 /**
  * 将 Trojan 配置对象转换为 Trojan 标准协议 URL
  * @param {object} config - Trojan 配置对象
@@ -89,7 +90,7 @@ export function trojanConvert(config: Record<string, any>): string {
     }
 
     const encodedPassword = encodeURIComponent(password);
-    const encodedServer = encodeURIComponent(server);
+    const encodedServer = encodeHost(server);
 
     let trojanUrl = `trojan://${encodedPassword}@${encodedServer}:${port}`;
 

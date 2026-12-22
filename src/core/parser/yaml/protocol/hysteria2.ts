@@ -1,3 +1,4 @@
+import { encodeHost } from '../../../../shared';
 /**
  * 将 Hysteria2 配置对象转换为 Hysteria2 标准协议 URL
  * @param {object} config - Hysteria2 配置对象
@@ -39,7 +40,7 @@ export function hysteria2Convert(config: Record<string, any>): string {
 
     // Hysteria2 规范：认证信息放在 userinfo 中 (hysteria2://password@host:port)，而不是 query 参数
     const encodedPassword = encodeURIComponent(password);
-    const encodedServer = encodeURIComponent(server);
+    const encodedServer = encodeHost(server);
     const encodedRemarks = encodeURIComponent(remarks);
 
     let hysteria2Url = `hysteria2://${encodedPassword}@${encodedServer}:${port}`;

@@ -1,3 +1,4 @@
+import { encodeHost } from '../../../../shared';
 /**
  * 将 Clash(.meta) TUIC 配置对象转换为 TUIC 标准协议 URL
  * @param {object} config - TUIC 配置对象
@@ -46,7 +47,7 @@ export function tuicConvert(config: Record<string, any>): string {
     const queryString = parameters.toString();
 
     const userInfo = `${encodeURIComponent(uuid)}:${encodeURIComponent(password)}`;
-    const encodedServer = encodeURIComponent(server);
+    const encodedServer = encodeHost(server);
     const encodedRemarks = encodeURIComponent(remarks);
 
     let tuicUrl = `tuic://${userInfo}@${encodedServer}:${port}`;

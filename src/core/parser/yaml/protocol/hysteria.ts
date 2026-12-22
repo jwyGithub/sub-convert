@@ -1,4 +1,5 @@
 import { base64Encode } from 'cloudflare-tools';
+import { encodeHost } from '../../../../shared';
 
 /**
  * 将 Hysteria(v1) 配置对象转换为 Hysteria 标准协议 URL
@@ -66,7 +67,7 @@ export function hysteriaConvert(config: Record<string, any>): string {
 
     const queryString = parameters.toString();
 
-    const encodedServer = encodeURIComponent(server);
+    const encodedServer = encodeHost(server);
     const encodedRemarks = encodeURIComponent(remarks);
 
     let hysteriaUrl = `hysteria://${encodedServer}:${port}`;
@@ -79,3 +80,4 @@ export function hysteriaConvert(config: Record<string, any>): string {
 
     return hysteriaUrl;
 }
+

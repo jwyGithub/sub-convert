@@ -33,6 +33,12 @@ export function hasKey(obj: Record<string, any>, key: string): boolean {
     return Object.hasOwn(obj, key);
 }
 
+/** 拼接分享链接时使用：IPv6 地址需要加方括号 */
+export function encodeHost(server: string): string {
+    const host = formatServer(server);
+    return host.includes(':') ? `[${host}]` : encodeURIComponent(host);
+}
+
 export function formatServer(server: string): string {
     if (server.startsWith('[') && server.endsWith(']')) {
         return server.slice(1, -1).trim();

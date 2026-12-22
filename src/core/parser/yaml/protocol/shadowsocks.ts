@@ -1,4 +1,5 @@
 import { base64Encode } from 'cloudflare-tools';
+import { encodeHost } from '../../../../shared';
 
 /**
  * 按 SIP002 规范构造 plugin 参数字符串（此处不做百分号编码，交由 URLSearchParams 统一处理）。
@@ -72,7 +73,7 @@ export function shadowsocksConvert(config: Record<string, any>): string {
         parameters.append('plugin', pluginString);
     }
 
-    const encodedServer = encodeURIComponent(server);
+    const encodedServer = encodeHost(server);
 
     let ssUrl = `ss://${base64UserInfo}@${encodedServer}:${port}`;
 
@@ -87,3 +88,4 @@ export function shadowsocksConvert(config: Record<string, any>): string {
 
     return ssUrl;
 }
+

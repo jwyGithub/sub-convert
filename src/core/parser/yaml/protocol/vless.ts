@@ -1,3 +1,4 @@
+import { encodeHost } from '../../../../shared';
 /**
  * 将 Vless 配置对象转换为 Vless 标准协议 URL
  * @param {object} config - Vless 配置对象
@@ -22,8 +23,8 @@ export function vlessConvert(config: Record<string, any>): string {
     const params = new URLSearchParams();
     const network = config.network || 'tcp';
 
-    // VLESS 本身不加密，标准分享链接固定携带 encryption=none
-    params.set('encryption', 'none');
+    // 默认不加密；mlkem768x25519plus 等 VLESS Encryption 需要原样保留
+    params.set('encryption', config.encryption || 'none');
 
     let securityLayer = 'none';
 
@@ -151,6 +152,15 @@ export function vlessConvert(config: Record<string, any>): string {
                 }
             }
             break;
+        case 'xhttp': {
+            // path/host/mode 是独立参数，其余字段按分享链接约定放进 extra
+            const { path, host, mode, ...extra } = config['xhttp-opts'] || {};
+            if (path) params.set('path', path);
+            if (host) params.set('host', host);
+            if (mode) params.set('mode', mode);
+            if (Object.keys(extra).length) params.set('extra', JSON.stringify(extra));
+            break;
+        }
         default:
             console.warn(`Unsupported network type for URL generation: ${network}`);
     }
@@ -160,7 +170,7 @@ export function vlessConvert(config: Record<string, any>): string {
     }
 
     const paramsString = params.toString();
-    const url = `vless://${uuid}@${server}:${port}${paramsString ? `?${paramsString}` : ''}${nameFragment}`;
+    const url = `vless://${uuid}@${encodeHost(server)}:${port}${paramsString ? `?${paramsString}` : ''}${nameFragment}`;
 
     return url;
 }

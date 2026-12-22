@@ -1,3 +1,5 @@
+import { encodeHost } from '../../../../shared';
+
 export function anytlsConvert(config: Record<string, any>): string {
     if (!config?.server || !config.port || !config.password) {
         throw new Error('AnyTLS configuration object must contain server, port, and password.');
@@ -19,5 +21,6 @@ export function anytlsConvert(config: Record<string, any>): string {
 
     const query = parameters.toString();
     const name = config.name ? `#${encodeURIComponent(config.name)}` : '';
-    return `anytls://${encodeURIComponent(config.password)}@${encodeURIComponent(config.server)}:${config.port}${query ? `?${query}` : ''}${name}`;
+    return `anytls://${encodeURIComponent(config.password)}@${encodeHost(config.server)}:${config.port}${query ? `?${query}` : ''}${name}`;
 }
+
