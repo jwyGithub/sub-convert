@@ -68,7 +68,8 @@ export class Parser extends Convert {
                 }
 
                 if (v.startsWith('https://') || v.startsWith('http://')) {
-                    const subContent = await fetchWithRetry(v, { retries: 3 }).then(async r => r.data.text());
+                    const { url, headers } = this.parseLink(v);
+                    const subContent = await fetchWithRetry(url, { retries: 3, headers }).then(async r => r.data.text());
                     const { subType, content } = this.getSubType(subContent);
 
                     if (subType === 'base64' && content) {
@@ -141,6 +142,15 @@ export class Parser extends Convert {
 
     private hasProtocol(...args: string[]): boolean {
         return this.includeProtocol.length === 0 || args.some(p => this.includeProtocol.includes(p));
+    }
+
+    private parseLink(v: string): { url: string; headers: Headers } {
+        const { origin, pathname, searchParams } = new URL(v);
+        const headers = new Headers();
+        for (const [key, value] of searchParams.entries()) {
+            headers.append(key, value);
+        }
+        return { url: `${origin}${pathname}`, headers };
     }
 
     public get urls(): string[] {
