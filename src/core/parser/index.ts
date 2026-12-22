@@ -145,12 +145,12 @@ export class Parser extends Convert {
     }
 
     private parseLink(v: string): { url: string; headers: Headers } {
-        const { origin, pathname, searchParams } = new URL(v);
-        const headers = new Headers();
-        for (const [key, value] of searchParams.entries()) {
-            headers.append(key, value);
-        }
-        return { url: `${origin}${pathname}`, headers };
+        const url = new URL(v);
+        const rawHeaders = url.searchParams.get('headers')?.replace(/^'|'$/g, '');
+        const linkHeaders: Record<string, string> = JSON.parse(rawHeaders || '{}');
+        const headers = new Headers(linkHeaders);
+        url.searchParams.delete('headers');
+        return { url: url.href, headers };
     }
 
     public get urls(): string[] {
