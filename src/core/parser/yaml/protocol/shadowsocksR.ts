@@ -11,14 +11,14 @@ function base64UrlEncode(str: string): string {
  * @throws {Error} 如果缺少必要的配置字段
  */
 export function shadowsocksRConvert(config: Record<string, any>): string {
-    if (!config || !config.server || !config.port || !config.protocol || !config.method || !config.obfs || !config.password) {
+    if (!config || !config.server || !config.port || !config.protocol || !(config.cipher || config.method) || !config.obfs || !config.password) {
         throw new Error('ShadowsocksR configuration object must contain server, port, protocol, method, obfs, and password.');
     }
 
     const server = config.server;
     const port = config.port;
     const protocol = config.protocol;
-    const method = config.method || config.cipher; // 有些配置可能用 cipher
+    const method = config.cipher || config.method; // Clash 用 cipher
     const obfs = config.obfs;
     const password = config.password;
     const obfsParam = config['obfs-param'] || '';

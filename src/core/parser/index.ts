@@ -1,4 +1,4 @@
-import type { SubType } from '../../types';
+import type { ClashType, SubType } from '../../types';
 import type { ParserType } from './types';
 import { base64Decode, fetchWithRetry } from 'cloudflare-tools';
 import { load } from 'js-yaml';
@@ -37,7 +37,7 @@ export class Parser extends Convert {
         this.excludeTag = exclude ? JSON.parse(exclude) : [];
     }
 
-    public async parse(vps: string[] = this.vps): Promise<void> {
+    public async parse(vps: string[] = this.vps, originProxy?: Record<string, any>): Promise<void> {
         for await (const v of vps) {
             try {
                 const processVps = this.updateVpsPs(v);
@@ -63,6 +63,7 @@ export class Parser extends Convert {
                     }
 
                     if (parser) {
+                        parser.originProxy = originProxy;
                         this.setStore(processVps, parser);
                     }
                 }
@@ -81,14 +82,20 @@ export class Parser extends Convert {
                         const proxies = content.proxies;
                         if (proxies.length) {
                             this.updateExist(Array.from(this.originUrls));
-                            const vps = getYamlProxies(proxies);
-                            await this.parse(vps.filter(Boolean));
+                            await this.parseProxies(proxies);
                         }
                     }
                 }
             } catch {
                 continue;
             }
+        }
+    }
+
+    /** 逐个转换，保持链接与原始节点的对应关系 */
+    public async parseProxies(proxies: ClashType['proxies']): Promise<void> {
+        for (const proxy of proxies) {
+            await this.parse(getYamlProxies([proxy]), proxy);
         }
     }
 

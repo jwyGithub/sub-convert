@@ -85,7 +85,7 @@ export class TrojanParser extends Faker {
         outbound.tag = ps;
 
         if (outbound.tls?.server_name) {
-            outbound.tls.server_name = formatServer(this.originConfig.hostname ?? '');
+            outbound.tls.server_name = formatServer(this.originConfig.searchParams?.get('sni') || this.originConfig.hostname || '');
         }
         if (outbound.tls?.alpn) {
             outbound.tls.alpn = outbound.tls.alpn.map((i: string) => decodeURIComponent(i));

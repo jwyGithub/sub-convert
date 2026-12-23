@@ -64,8 +64,9 @@ export function trojanConvert(config: Record<string, any>): string {
         case 'grpc': {
             // gRPC
             const grpcOpts = config['grpc-opts'] || {};
-            if (grpcOpts.serviceName) {
-                parameters.append('serviceName', grpcOpts.serviceName);
+            const serviceName = grpcOpts['grpc-service-name'] || grpcOpts.serviceName;
+            if (serviceName) {
+                parameters.append('serviceName', serviceName);
             }
             break;
         }

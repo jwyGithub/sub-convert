@@ -1,6 +1,9 @@
 import { Exclude } from './exclude';
 
 export class Faker extends Exclude {
+    /** YAML 订阅里的原始节点，clash 还原时原样使用 */
+    originProxy?: Record<string, any>;
+
     constructor() {
         super();
     }

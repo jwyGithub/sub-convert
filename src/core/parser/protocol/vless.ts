@@ -145,7 +145,7 @@ export class VlessParser extends Faker {
         outbound.server_port = Number(this.originConfig.port ?? 0);
         outbound.uuid = this.originConfig.username ?? '';
         if (outbound.tls?.server_name) {
-            outbound.tls.server_name = formatServer(this.originConfig.hostname ?? '');
+            outbound.tls.server_name = formatServer(this.originConfig.searchParams?.get('sni') || this.originConfig.hostname || '');
         }
         if (outbound.tls?.alpn) {
             outbound.tls.alpn = outbound.tls.alpn.map((i: string) => decodeURIComponent(decodeURIComponent(i)));

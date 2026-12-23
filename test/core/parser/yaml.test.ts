@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Parser } from '../../../src/core/parser';
 import { getYamlProxies } from '../../../src/core/parser/yaml';
+import { ClashClient } from '../../../src/core/restore/client/clash';
 import { SingboxClient } from '../../../src/core/restore/client/singbox';
+
+// ClashClient 里的调试落盘会覆盖项目根目录的 confuseConfig.yaml
+vi.mock('node:fs', async original => ({ ...(await original<object>()), writeFile: vi.fn() }));
 
 const uuid = '11111111-1111-1111-1111-111111111111';
 
@@ -79,5 +83,58 @@ describe('yaml -> link -> restore', () => {
         } as any).getOriginConfig(parser.vpsMap);
 
         expect(result.outbounds).toEqual([{ type: 'selector', tag: 'select', outbounds: ['direct'] }]);
+    });
+
+    it('restores clash proxies exactly as the subscription defined them', async () => {
+        const node = {
+            name: '🚀 美国 #1',
+            type: 'vless',
+            server: 'a.example.com',
+            port: 443,
+            uuid,
+            alterId: 0,
+            tls: true,
+            servername: 'sni.example.com',
+            'ech-opts': { enable: true, 'query-server-name': 'cloudflare-ech.com' },
+            network: 'ws',
+            'ws-opts': { path: '/p', headers: { Host: 'h.example.com' } }
+        };
+        const parser = new Parser([]);
+        await parser.parseProxies([node, { ...node }] as any);
+
+        // 后端改过的节点: 名称丢了 emoji，字段也对不上
+        const names = Array.from(parser.vpsMap.keys(), id => `美国^LINK_TO^${id}`);
+        const result = new ClashClient({
+            proxies: names.map(name => ({ name, type: 'vless', server: 'localhost', tfo: 'false' })),
+            'proxy-groups': [{ name: 'g', type: 'select', proxies: [...names, 'DIRECT'] }]
+        }).getOriginConfig(parser.vpsMap);
+
+        // Clash 要求节点名唯一
+        expect(result.proxies).toEqual([node, { ...node, name: `${node.name} 2` }]);
+        expect(result['proxy-groups'][0].proxies).toEqual([node.name, `${node.name} 2`, 'DIRECT']);
+    });
+
+    // 字段名以 mihomo 文档为准
+    it.each([
+        { type: 'hysteria', 'auth-str': 'secret', expected: 'auth=secret' },
+        { type: 'ssr', cipher: 'aes-256-cfb', password: 'p', protocol: 'origin', obfs: 'plain', expected: 'ssr://' },
+        { type: 'trojan', password: 'p', network: 'grpc', 'grpc-opts': { 'grpc-service-name': 'svc' }, expected: 'serviceName=svc' }
+    ])('converts $type yaml node', ({ expected, ...node }) => {
+        const [link] = getYamlProxies([{ ...node, name: 'n', server: 'a.example.com', port: 443 }] as any);
+
+        expect(link).toContain(expected);
+    });
+
+    it.each([
+        { type: 'vmess', uuid },
+        { type: 'vless', uuid },
+        { type: 'trojan', password: 'p' }
+    ])('keeps the SNI of $type instead of overwriting it with server', async node => {
+        const { vps } = await parse({ ...node, name: 's', server: 'a.example.com', port: 443, tls: true, servername: 'sni.example.com' });
+
+        expect(vps.restoreSingbox({ tls: { server_name: 'x' } }, 's').tls).toEqual({ server_name: 'sni.example.com' });
+        if (node.type === 'vmess') {
+            expect(vps.restoreClash({ servername: 'x' }, 's').servername).toBe('sni.example.com');
+        }
     });
 });

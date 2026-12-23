@@ -94,7 +94,7 @@ export class VmessParser extends Faker {
         proxy.server = formatServer(this.originConfig.add ?? '');
         proxy.port = Number(this.originConfig?.port ?? 0);
         proxy.uuid = this.originConfig?.id ?? '';
-        hasKey(proxy, 'servername') && (proxy.servername = formatServer(this.originConfig.add ?? ''));
+        hasKey(proxy, 'servername') && (proxy.servername = formatServer(this.originConfig.sni || this.originConfig.add || ''));
         return proxy;
     }
 
@@ -103,7 +103,7 @@ export class VmessParser extends Faker {
         outbound.server_port = Number(this.originConfig.port ?? 0);
         outbound.tag = ps;
         if (outbound.tls?.server_name) {
-            outbound.tls.server_name = formatServer(this.originConfig.add ?? '');
+            outbound.tls.server_name = formatServer(this.originConfig.sni || this.originConfig.add || '');
         }
         outbound.uuid = this.originConfig?.id ?? '';
         return outbound;

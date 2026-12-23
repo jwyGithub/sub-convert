@@ -8,7 +8,7 @@ import { encodeHost } from '../../../../shared';
  * @throws {Error} 如果缺少必要的配置字段
  */
 export function hysteriaConvert(config: Record<string, any>): string {
-    const auth = config.password || config.auth || config.auth_str;
+    const auth = config.password || config.auth || config['auth-str'] || config.auth_str;
 
     if (!config || !config.server || !config.port || !auth) {
         throw new Error('Hysteria configuration object must contain server, port, and authentication (password, auth, or auth_str).');
