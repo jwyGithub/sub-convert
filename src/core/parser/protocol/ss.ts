@@ -78,7 +78,7 @@ export class SsParser extends Faker {
         return proxy;
     }
 
-    public restoreSingbox(outbound: Record<string, string | number>, ps: string): Record<string, string | number> {
+    public restoreSingbox(outbound: Record<string, string | number | any>, ps: string): Record<string, string | number> {
         outbound.server = formatServer(this.originConfig.hostname ?? '');
         outbound.server_port = Number(this.originConfig.port ?? 0);
         outbound.tag = ps;

@@ -65,48 +65,8 @@ export class VlessParser extends Faker {
         this.#confuseConfig.host = this.getHost();
         this.#confuseConfig.hostname = this.getHostName();
         this.#confuseConfig.port = this.getPort();
-        this.#hideFromBackend(this.#confuseConfig.searchParams!);
         this.#confuseConfig.hash = PsUtil.setPs(this.#originPs, this.#confusePs);
         this.#confuseLink = this.#confuseConfig.href!;
-    }
-
-    /** 订阅转换后端不认识 xhttp(会返回 502)，先伪装成 ws，还原时再换回来 */
-    #hideFromBackend(params: URLSearchParams): void {
-        if (params.has('encryption')) {
-            params.set('encryption', 'none');
-        }
-        if (params.get('type') === 'xhttp') {
-            params.set('type', 'ws');
-            for (const key of ['path', 'host', 'mode', 'extra', 'flow']) {
-                params.delete(key);
-            }
-        }
-    }
-
-    #restoreVless(proxy: Record<string, any>): void {
-        const params = this.originConfig.searchParams;
-        const encryption = params?.get('encryption');
-        if (encryption && encryption !== 'none') {
-            proxy.encryption = encryption;
-        }
-        if (params?.get('type') !== 'xhttp') return;
-
-        proxy.network = 'xhttp';
-        delete proxy['ws-opts'];
-        const opts: Record<string, any> = {};
-        for (const key of ['path', 'host', 'mode']) {
-            const value = params.get(key);
-            if (value) opts[key] = value;
-        }
-        proxy['xhttp-opts'] = { ...opts, ...JSON.parse(params.get('extra') || '{}') };
-        const flow = params.get('flow');
-        if (flow) proxy.flow = flow;
-    }
-
-    /** sing-box 不支持 xhttp 和 VLESS Encryption */
-    get singboxUnsupported(): boolean {
-        const params = this.originConfig.searchParams;
-        return params?.get('type') === 'xhttp' || (params?.get('encryption') ?? 'none') !== 'none';
     }
 
     #restoreWsHeaders(headers: Record<string, string>): Record<string, string> {
@@ -129,7 +89,6 @@ export class VlessParser extends Faker {
     }
 
     public restoreClash(proxy: Record<string, any>, ps: string): Record<string, any> {
-        this.#restoreVless(proxy);
         this.#restoreWs(proxy);
         proxy.name = ps;
         proxy.server = formatServer(this.originConfig.hostname ?? '');
